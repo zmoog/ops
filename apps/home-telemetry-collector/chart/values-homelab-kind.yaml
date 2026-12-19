@@ -1,6 +1,6 @@
 image:
   registry: ghcr.io/zmoog/collector
-  tag: sha-bc1f880
+  tag: sha-bf5bfe0
 
 secretName: home-telemetry-collector-secrets
 
