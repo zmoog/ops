@@ -1,7 +1,7 @@
 # OTel Collector Gateway
 
 Cluster-level OTel collector for:
-- receiving OTLP traces from apps (e.g. `ifq-job`)
+- receiving OTLP traces from apps (e.g. `ifq-job`) and OTLP metrics (e.g. `home-telemetry-collector` self-metrics)
 - collecting Kubernetes cluster metrics (`k8s_cluster` receiver)
 
 ## Local install on Kind

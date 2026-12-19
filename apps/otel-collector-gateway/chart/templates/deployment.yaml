@@ -9,6 +9,8 @@ spec:
       app.kubernetes.io/name: {{ .Values.name | quote }}
   template:
     metadata:
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
       labels:
         app.kubernetes.io/name: {{ .Values.name | quote }}
     spec:
