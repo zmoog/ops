@@ -41,7 +41,7 @@ data:
           exporters: [nop]
 {{- end }}
         metrics:
-          receivers: [k8s_cluster]
+          receivers: [k8s_cluster, otlp]
           processors: [batch]
 {{- if .Values.backend.enabled }}
           exporters: [prometheus, otlphttp]
