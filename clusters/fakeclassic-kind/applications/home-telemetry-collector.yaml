@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: home-telemetry-collector-fakeclassic-kind
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/zmoog/ops.git
+    targetRevision: main
+    path: apps/home-telemetry-collector/chart
+    helm:
+      # Keep the existing receiver configuration and dataset names during migration.
+      valueFiles:
+        - values-homelab-kind.yaml
+      parameters:
+        - name: replicaCount
+          value: '0' # Start only after the Pi collector has stopped.
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: home-telemetry
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

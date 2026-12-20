@@ -1,6 +1,6 @@
 # fakeclassic-kind
 
-Single-node Kind cluster on `fakeclassic`. It has its own Argo CD root app and does not reconcile the Pi's `homelab-kind` profile. The initial application list is infrastructure-only: External Secrets, the Azure Key Vault store, and the OpenTelemetry gateway and node agent. Add personal workloads individually during cutover.
+Single-node Kind cluster on `fakeclassic`. It has its own Argo CD root app and does not reconcile the Pi's `homelab-kind` profile. The infrastructure includes External Secrets, the Azure Key Vault store, and the OpenTelemetry gateway and node agent. Personal workloads are cut over individually; the Pi and this cluster must not run the same poller, scheduled job, or bot at the same time.
 
 ## Bootstrap and recover
 
@@ -29,6 +29,7 @@ Single-node Kind cluster on `fakeclassic`. It has its own Argo CD root app and d
    | --- | --- | --- |
    | `external-secrets` | `azure-sp-secret` | `client-id`, `client-secret` |
    | `observability` | `otel-backend` | `OTEL_BACKEND_OTLP_ENDPOINT`, `OTEL_BACKEND_OTLP_AUTH_HEADER` |
+   | `home-telemetry` | `home-telemetry-collector-secrets` | [Receiver and Elastic credentials](../../apps/home-telemetry-collector/README.md), including the configured ZCS installations |
 
 5. On `fakeclassic`, bootstrap trust for the kubelet's serving CA, then apply the root app with the approved profile on `main`:
 
@@ -40,6 +41,10 @@ Single-node Kind cluster on `fakeclassic`. It has its own Argo CD root app and d
    ```
 
    After the External Secrets CRDs and webhook are ready, check that `ClusterSecretStore/azure-kv` is Ready. If it failed to sync while the CRD was installing, refresh and sync the secret-store app again.
+
+## Home telemetry handoff
+
+The home collector writes to the existing Elastic datasets. It shares the Pi's receiver settings; each cluster's Argo application declares its own replica count. Before raising the destination count to one, verify the Pi Deployment is at zero and no collector pod is left. For rollback, scale the destination to zero in Git, wait for the pod to exit, then set the Pi count back to one in a separate Git change. Verify fresh Shelly/heating data and the other feeds at their expected cadence.
 
 ## Observability and acceptance
 

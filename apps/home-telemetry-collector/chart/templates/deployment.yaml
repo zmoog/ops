@@ -12,7 +12,7 @@ spec:
   # outdated, orphaned proxy pods.
   strategy:
     type: Recreate
-  replicas: 1
+  replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
       app.kubernetes.io/name: {{.Release.Name}}

@@ -12,6 +12,9 @@ spec:
     helm:
       valueFiles:
         - values-homelab-kind.yaml
+      parameters:
+        - name: replicaCount
+          value: '0' # Parked during the fakeclassic cutover; retained for rollback.
   destination:
     server: https://kubernetes.default.svc
     namespace: home-telemetry
