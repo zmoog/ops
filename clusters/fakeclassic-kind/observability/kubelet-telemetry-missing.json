@@ -1,0 +1,23 @@
+{
+  "name": "fakeclassic-kind: kubelet telemetry missing",
+  "rule_type_id": ".es-query",
+  "consumer": "alerts",
+  "enabled": true,
+  "tags": ["homelab", "fakeclassic-kind", "gitops"],
+  "schedule": { "interval": "2m" },
+  "actions": [],
+  "params": {
+    "searchType": "esQuery",
+    "index": ["metrics-prometheusreceiver.otel-*"],
+    "timeField": "@timestamp",
+    "timeWindowSize": 10,
+    "timeWindowUnit": "m",
+    "threshold": [1],
+    "thresholdComparator": "<",
+    "size": 1,
+    "aggType": "count",
+    "groupBy": "all",
+    "excludeHitsFromPreviousRun": false,
+    "esQuery": "{\"query\":{\"bool\":{\"filter\":[{\"term\":{\"resource.attributes.k8s.cluster.name\":\"fakeclassic-kind\"}},{\"term\":{\"resource.attributes.service.name\":\"kubelet-resource\"}},{\"exists\":{\"field\":\"metrics.node_cpu_usage_seconds_total\"}}]}}}"
+  }
+}
