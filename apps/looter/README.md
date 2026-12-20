@@ -7,9 +7,7 @@ Custom OpenTelemetry Collector distro for experimentation.
 
 ## Discord receiver
 
-The Discord receiver is enabled for `homelab-kind` and requires a Discord bot token in `looter-secrets` as `DISCORD_BOT_TOKEN`.
-
-For `homelab-kind`, the chart creates an ExternalSecret that reads the token from Azure Key Vault key `discord-bot-token`.
+The optional `values-homelab-kind.yaml` profile enables the Discord receiver and creates an ExternalSecret that reads Azure Key Vault key `discord-bot-token` into `looter-secrets` as `DISCORD_BOT_TOKEN`.
 
 Add or update that Key Vault secret with the Azure CLI:
 
@@ -29,9 +27,7 @@ kubectl --context kind-homelab-kind apply -n looter -f apps/looter/secrets/loote
 
 ## homelab-kind
 
-Deployed into the `looter` namespace by Argo CD.
-
-Service endpoints inside the cluster:
+Looter is not deployed by `homelab-kind`'s Argo CD configuration. If installed manually into the `looter` namespace, its service endpoints are:
 
 - OTLP gRPC: `looter.looter.svc.cluster.local:4317`
 - OTLP HTTP: `http://looter.looter.svc.cluster.local:4318`
