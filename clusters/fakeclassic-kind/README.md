@@ -30,9 +30,10 @@ Single-node Kind cluster on `fakeclassic`. It has its own Argo CD root app and d
    | `external-secrets` | `azure-sp-secret` | `client-id`, `client-secret` |
    | `observability` | `otel-backend` | `OTEL_BACKEND_OTLP_ENDPOINT`, `OTEL_BACKEND_OTLP_AUTH_HEADER` |
 
-5. Apply the root app with the approved profile on `main`:
+5. On `fakeclassic`, bootstrap trust for the kubelet's serving CA, then apply the root app with the approved profile on `main`:
 
    ```bash
+   bash clusters/fakeclassic-kind/bootstrap-kubelet-ca.sh
    kubectl --context kind-fakeclassic-kind apply \
      -f clusters/fakeclassic-kind/root-app.yaml
    kubectl --context kind-fakeclassic-kind -n argocd get applications
@@ -42,6 +43,6 @@ Single-node Kind cluster on `fakeclassic`. It has its own Argo CD root app and d
 
 ## Observability and acceptance
 
-The single OTel gateway exports cluster object metrics, collector metrics, and OTLP metrics/logs/traces to the existing off-host Elastic endpoint. The node DaemonSet forwards pod logs and kubelet metrics to the gateway. Collector container logs are excluded from this pipeline to prevent exporter errors from feeding back into it. Filter in Elastic by the resource attribute `k8s.cluster.name=fakeclassic-kind`.
+The single OTel gateway exports cluster object metrics, collector metrics, and OTLP metrics/logs/traces to the existing off-host Elastic endpoint. The node DaemonSet forwards pod logs and kubelet CPU and memory metrics (`/metrics/resource`) to the gateway. It uses its service account, validates the kubelet certificate's node DNS name, and trusts the CA captured on the local Docker bridge. Re-run the CA bootstrap after a cluster rebuild or planned kubelet serving-CA rotation, then roll the agent so it loads the new CA. Collector container logs are excluded from this pipeline to prevent exporter errors from feeding back into it. Filter in Elastic by the resource attribute `k8s.cluster.name=fakeclassic-kind`.
 
 Before migrating workloads: verify Docker, Kind, Argo and the collectors after a host reboot; verify metrics and a new test pod log in Elastic; and verify that an off-host no-data alert reaches its recipient when a test signal stops. The agent observes the Kind node, not the physical Omarchy host; physical disk/host metrics need a separate host-side collector or monitor. This is single-node, not HA, and Kind node storage is not a backup.
