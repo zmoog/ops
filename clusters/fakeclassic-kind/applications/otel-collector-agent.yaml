@@ -20,10 +20,26 @@ spec:
         presets:
           logsCollection:
             enabled: true
-          kubeletMetrics:
-            enabled: true
           kubernetesAttributes:
             enabled: true
+        clusterRole:
+          rules:
+            - apiGroups: ['']
+              resources: [nodes/metrics]
+              verbs: [get]
+        extraVolumes:
+          - name: kubelet-serving-ca
+            configMap:
+              name: kubelet-serving-ca
+        extraVolumeMounts:
+          - name: kubelet-serving-ca
+            mountPath: /etc/otel-kubelet
+            readOnly: true
+        extraEnvs:
+          - name: NODE_IP
+            valueFrom:
+              fieldRef:
+                fieldPath: status.hostIP
         resources:
           requests:
             cpu: 100m
@@ -50,6 +66,23 @@ spec:
             otlp: null
             jaeger: null
             zipkin: null
+            prometheus:
+              config:
+                scrape_configs:
+                  - job_name: otel-collector-agent
+                    scrape_interval: 30s
+                    static_configs:
+                      - targets: ['${env:MY_POD_IP}:8888']
+                  - job_name: kubelet-resource
+                    scrape_interval: 30s
+                    scheme: https
+                    metrics_path: /metrics/resource
+                    bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+                    tls_config:
+                      ca_file: /etc/otel-kubelet/ca.crt
+                      server_name: ${env:K8S_NODE_NAME}
+                    static_configs:
+                      - targets: ['${env:NODE_IP}:10250']
             file_log:
               # A backend outage must not feed exporter error logs back into the gateway.
               exclude:
