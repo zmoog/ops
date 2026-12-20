@@ -15,7 +15,7 @@ spec:
         - values-homelab-kind.yaml
       parameters:
         - name: replicaCount
-          value: '0' # Start only after the Pi collector has stopped.
+          value: '1'
   destination:
     server: https://kubernetes.default.svc
     namespace: home-telemetry
