@@ -54,8 +54,8 @@ not undo imperative patches.
 
 ## 2. Create a dedicated Discord bot and vault secret
 
-Use a **different Discord application/token from looter**, which already uses
-`discord-bot-token`. Do not reset or reuse Looter's credential.
+Use a **dedicated Discord application/token for Hermes**. Do not reuse the
+`discord-bot-token` key reserved for Looter.
 
 1. Open <https://discord.com/developers/applications>, create an application, and
    visit its **Bot** page.
