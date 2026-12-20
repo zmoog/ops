@@ -18,3 +18,4 @@ GitOps repo for personal workloads.
 ## Clusters
 
 - `clusters/homelab-kind`: Kind-on-LAN setup with ingress-nginx, ifq, otel-collector-gateway, home-telemetry-collector, and hermes
+- [`clusters/fakeclassic-kind`](clusters/fakeclassic-kind/README.md): independent Kind cluster with Argo CD, External Secrets, and Kubernetes telemetry to Elastic

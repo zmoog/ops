@@ -1,0 +1,84 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: otel-collector-gateway-fakeclassic-kind
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://open-telemetry.github.io/opentelemetry-helm-charts
+    chart: opentelemetry-collector
+    targetRevision: 0.185.0
+    helm:
+      values: |
+        mode: deployment
+        fullnameOverride: otel-collector-gateway
+        replicaCount: 1
+        image:
+          repository: otel/opentelemetry-collector-contrib
+        command:
+          name: otelcol-contrib
+        presets:
+          clusterMetrics:
+            enabled: true
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+        extraEnvsFrom:
+          - secretRef:
+              name: otel-backend
+        ports:
+          jaeger-compact:
+            enabled: false
+          jaeger-thrift:
+            enabled: false
+          jaeger-grpc:
+            enabled: false
+          zipkin:
+            enabled: false
+        config:
+          receivers:
+            jaeger: null
+            zipkin: null
+          processors:
+            resource/cluster:
+              attributes:
+                - key: k8s.cluster.name
+                  value: fakeclassic-kind
+                  action: upsert
+          exporters:
+            debug: null
+            otlp_http/elastic:
+              endpoint: ${env:OTEL_BACKEND_OTLP_ENDPOINT}
+              headers:
+                Authorization: ${env:OTEL_BACKEND_OTLP_AUTH_HEADER}
+              retry_on_failure:
+                enabled: true
+              sending_queue:
+                enabled: true
+          service:
+            pipelines:
+              logs:
+                receivers: [otlp]
+                processors: [memory_limiter, resource/cluster, batch]
+                exporters: [otlp_http/elastic]
+              metrics:
+                receivers: [otlp, prometheus]
+                processors: [memory_limiter, resource/cluster, batch]
+                exporters: [otlp_http/elastic]
+              traces:
+                receivers: [otlp]
+                processors: [memory_limiter, resource/cluster, batch]
+                exporters: [otlp_http/elastic]
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: observability
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
