@@ -2,6 +2,9 @@ image:
   registry: ghcr.io/zmoog/collector
   tag: latest@sha256:f4a6ed0880a01fa403c13ccba5a88bdda28d21ef7c5d50de0bc306127e85ef36
 
+# Set to zero in a cluster profile to keep this poller stopped during handoff.
+replicaCount: 1
+
 secretName: home-telemetry-collector-secrets
 
 labels:
