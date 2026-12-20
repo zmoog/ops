@@ -14,7 +14,7 @@ spec:
         - values-homelab-kind.yaml
       parameters:
         - name: suspend
-          value: 'true' # Activate only after confirming the Pi schedule is suspended.
+          value: 'false'
         - name: otel.resourceAttributes
           value: deployment.environment=fakeclassic-kind
   destination:
