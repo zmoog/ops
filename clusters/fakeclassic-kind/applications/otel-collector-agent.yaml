@@ -1,0 +1,81 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: otel-collector-agent-fakeclassic-kind
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://open-telemetry.github.io/opentelemetry-helm-charts
+    chart: opentelemetry-collector
+    targetRevision: 0.185.0
+    helm:
+      values: |
+        mode: daemonset
+        fullnameOverride: otel-collector-agent
+        image:
+          repository: otel/opentelemetry-collector-contrib
+        command:
+          name: otelcol-contrib
+        presets:
+          logsCollection:
+            enabled: true
+          kubeletMetrics:
+            enabled: true
+          kubernetesAttributes:
+            enabled: true
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            memory: 384Mi
+        service:
+          enabled: false
+        ports:
+          otlp:
+            enabled: false
+          otlp-http:
+            enabled: false
+          jaeger-compact:
+            enabled: false
+          jaeger-thrift:
+            enabled: false
+          jaeger-grpc:
+            enabled: false
+          zipkin:
+            enabled: false
+        config:
+          receivers:
+            otlp: null
+            jaeger: null
+            zipkin: null
+            file_log:
+              # A backend outage must not feed exporter error logs back into the gateway.
+              exclude:
+                - /var/log/pods/observability_otel-collector-agent*_*/opentelemetry-collector/*.log
+                - /var/log/pods/observability_otel-collector-gateway*_*/opentelemetry-collector/*.log
+          exporters:
+            debug: null
+            otlp_http/gateway:
+              endpoint: http://otel-collector-gateway.observability.svc.cluster.local:4318
+          service:
+            pipelines:
+              logs:
+                receivers: []
+                processors: [memory_limiter, batch]
+                exporters: [otlp_http/gateway]
+              metrics:
+                receivers: [prometheus]
+                processors: [memory_limiter, batch]
+                exporters: [otlp_http/gateway]
+              traces: null
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: observability
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
