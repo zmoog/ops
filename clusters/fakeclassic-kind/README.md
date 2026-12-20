@@ -46,6 +46,10 @@ Single-node Kind cluster on `fakeclassic`. It has its own Argo CD root app and d
 
 The home collector writes to the existing Elastic datasets. It shares the Pi's receiver settings; each cluster's Argo application declares its own replica count. Before raising the destination count to one, verify the Pi Deployment is at zero and no collector pod is left. For rollback, scale the destination to zero in Git, wait for the pod to exit, then set the Pi count back to one in a separate Git change. Verify fresh Shelly/heating data and the other feeds at their expected cadence.
 
+## IFQ handoff
+
+The `ifq` CronJob runs at **05:00 UTC**. The destination uses External Secrets to recreate `ifq-job-secrets` from `azure-kv`. Before activating it, verify the Pi CronJob is suspended and has no active or retrying Jobs. Change only one schedule at a time, outside the scheduled window. On rollback, suspend the destination first and check whether it already delivered today's PDF; unsuspending a CronJob can start missed runs. Verify the first scheduled Job and the matching Dropbox output before retiring the Pi schedule.
+
 ## Observability and acceptance
 
 The single OTel gateway exports cluster object metrics, collector metrics, and OTLP metrics/logs/traces to the existing off-host Elastic endpoint. The node DaemonSet forwards pod logs and kubelet CPU and memory metrics (`/metrics/resource`) to the gateway. It uses its service account, validates the kubelet certificate's node DNS name, and trusts the CA captured on the local Docker bridge. Re-run the CA bootstrap after a cluster rebuild or planned kubelet serving-CA rotation, then roll the agent so it loads the new CA. Collector container logs are excluded from this pipeline to prevent exporter errors from feeding back into it. Filter in Elastic by the resource attribute `k8s.cluster.name=fakeclassic-kind`.

@@ -12,6 +12,9 @@ spec:
     helm:
       valueFiles:
         - values-homelab-kind.yaml
+      parameters:
+        - name: suspend
+          value: 'true' # Retained for rollback; only one cluster may run the schedule.
   destination:
     server: https://kubernetes.default.svc
     namespace: ifq

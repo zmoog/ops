@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ifq-fakeclassic-kind
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/zmoog/ops.git
+    targetRevision: main
+    path: apps/ifq/chart
+    helm:
+      valueFiles:
+        - values-homelab-kind.yaml
+      parameters:
+        - name: suspend
+          value: 'true' # Activate only after confirming the Pi schedule is suspended.
+        - name: otel.resourceAttributes
+          value: deployment.environment=fakeclassic-kind
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ifq
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

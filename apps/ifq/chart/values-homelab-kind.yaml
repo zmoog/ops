@@ -4,6 +4,7 @@ image:
   pullPolicy: IfNotPresent
 
 schedule: "0 5 * * *"
+timeZone: Etc/UTC
 
 otel:
   enabled: true

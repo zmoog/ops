@@ -4,6 +4,10 @@ metadata:
   name: {{ .Values.name | quote }}
 spec:
   schedule: {{ .Values.schedule | quote }}
+  {{- with .Values.timeZone }}
+  timeZone: {{ . | quote }}
+  {{- end }}
+  suspend: {{ .Values.suspend }}
   concurrencyPolicy: {{ .Values.concurrencyPolicy | quote }}
   successfulJobsHistoryLimit: {{ .Values.successfulJobsHistoryLimit }}
   failedJobsHistoryLimit: {{ .Values.failedJobsHistoryLimit }}

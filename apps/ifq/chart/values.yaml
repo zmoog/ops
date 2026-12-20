@@ -6,6 +6,8 @@ image:
   pullPolicy: IfNotPresent
 
 schedule: "0 5 * * *"
+timeZone: ""
+suspend: false
 concurrencyPolicy: Forbid
 successfulJobsHistoryLimit: 2
 failedJobsHistoryLimit: 5
