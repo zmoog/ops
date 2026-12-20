@@ -5,7 +5,16 @@
   "enabled": true,
   "tags": ["homelab", "fakeclassic-kind", "gitops"],
   "schedule": { "interval": "2m" },
-  "actions": [],
+  "actions": [
+    {
+      "id": "c3cda0c5-285c-4711-b4ef-0bf0b0112b29",
+      "group": "query matched",
+      "frequency": { "summary": false, "notify_when": "onActionGroupChange", "throttle": null },
+      "params": {
+        "message": ":warning: fakeclassic-kind: Elastic has received no kubelet CPU telemetry for 10 minutes. Check the host, Kind, the OpenTelemetry collectors, and the Elastic export path."
+      }
+    }
+  ],
   "params": {
     "searchType": "esQuery",
     "index": ["metrics-prometheusreceiver.otel-*"],
